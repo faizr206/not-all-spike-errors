@@ -1,0 +1,70 @@
+# Depth-4 variant of the matched SHD LIF MLP with a warm initialization.
+#
+# The default-init depth-4 model is untrainable: at initialization each LIF
+# layer fires far more sparsely than its input (membrane-voltage std scales
+# like sqrt(input rate) under threshold 1.0), so hidden2/hidden3 receive no
+# spikes at all and hidden3's weights get exactly zero gradient. A
+# xavier_uniform init scaled by a global gain keeps every layer above
+# threshold (measured init firing rates ~0.03-0.05 per layer at gain 2.0).
+# Everything else matches config/shd_matched_lif_mlp.yaml exactly; depth 2/3
+# keep the original init so their existing results stay comparable.
+
+seed: 42
+device: auto
+output_root: results
+
+experiment:
+  name: shd_matched_lif_mlp_w512_d4
+
+dataset:
+  name: shd
+  root: data/SHD
+  train_file: shd_train.h5
+  test_file: shd_test.h5
+  input_features: 700
+  timesteps: 100
+  duration_s: 1.4
+  binary: true
+  validation_split: 0.1
+  loader:
+    batch_size: 128
+    eval_batch_size: 256
+    num_workers: 12
+    pin_memory: true
+
+model:
+  architecture: mlp
+  use_batchnorm: false
+  bias: false
+  input_features: 700
+  timesteps: 100
+  hidden_layers: [512, 512, 512, 512]
+  weight_init: xavier_uniform
+  weight_init_gain: 2.0
+  neuron:
+    type: lif
+    threshold: 1.0
+    reset: hard
+    surrogate_alpha: 2.0
+    leak: 0.9
+
+train:
+  enabled: true
+  method: bptt
+  epochs: 50
+  optimizer: adamw
+  lr: 0.001
+  weight_decay: 0.0001
+  scheduler: cosine
+  temporal_loss: mean
+  monitor: validation_loss
+
+eval:
+  shuffle_repeats: 10
+  shuffle_examples: 6
+  shuffle_example_layers: 2
+  voltage_activity:
+    enabled: true
+    samples: 4
+    neurons: 6
+    layers: all

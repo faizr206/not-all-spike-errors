@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper below."
+title: "Not All Spike Errors Are Equal in Feedforward Spiking Neural Networks"
+type: software
+license: MIT
+authors:
+  - family-names: Ramadhan
+    given-names: Faiz Rizki
+    affiliation: Mohamed bin Zayed University of Artificial Intelligence (MBZUAI)
+  - family-names: AlQuabeh
+    given-names: Hilal
+    affiliation: Mohamed bin Zayed University of Artificial Intelligence (MBZUAI)
+date-released: 2026-12-29
+preferred-citation:
+  type: unpublished
+  title: "Not All Spike Errors Are Equal in Feedforward Spiking Neural Networks"
+  authors:
+    - family-names: Ramadhan
+      given-names: Faiz Rizki
+    - family-names: AlQuabeh
+      given-names: Hilal
+  year: 2026
+  institution:
+    name: Mohamed bin Zayed University of Artificial Intelligence (MBZUAI)

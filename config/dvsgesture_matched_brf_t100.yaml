@@ -1,0 +1,61 @@
+seed: 42
+device: auto
+output_root: results
+experiment:
+  name: dvsgesture_matched_brf_t100
+dataset:
+  name: dvs_gesture
+  root: data/DVSGesture/spikingjelly_cache
+  frames_number: 100
+  timesteps: 100
+  split_by: time
+  img_size: 48
+  binary_frames: true
+  validation_split: 0.1
+  loader:
+    batch_size: 64
+    eval_batch_size: 64
+    num_workers: 12
+    pin_memory: true
+model:
+  architecture: vgg
+  use_batchnorm: true
+  bias: false
+  timesteps: 100
+  encoder: constant
+  channels: [32, 64, 128, 128]
+  pool_after: [0, 1, 3]
+  hidden: 256
+  output:
+    type: linear
+  neuron:
+    type: brf
+    threshold: 1.0
+    surrogate_alpha: 2.0
+    brf_dt: 0.01
+    brf_ref_decay: 0.9
+    brf_input_scale: 50.0
+    brf_train_omega: true
+    brf_train_b_offset: true
+    brf_omega_min: 5.0
+    brf_omega_max: 10.0
+    brf_b_offset_min: 2.0
+    brf_b_offset_max: 3.0
+train:
+  enabled: true
+  method: bptt
+  epochs: 80
+  optimizer: adamw
+  lr: 0.001
+  weight_decay: 0.0001
+  scheduler: cosine
+  temporal_loss: mean
+  monitor: validation_loss
+eval:
+  shuffle_repeats: 10
+  shuffle_examples: 6
+  voltage_activity:
+    enabled: true
+    samples: 4
+    neurons: 6
+    layers: all

@@ -1,0 +1,64 @@
+# Batch-norm ablation of the DVS Gesture LIF CNN (config/dvsgesture_matched_lif.yaml).
+# Identical except use_batchnorm: false. The CNN collapses under deletion alone, while
+# the MLP on the same recordings (no BN) shows the usual asymmetry; the paper suspects
+# BN with fixed statistics. Without BN the default init can leave layers silent, so the
+# conv and classifier weights get a gain chosen to keep every layer firing at init
+# (default init: conv3 and classifier silent; x3 conv, x2 fc: 3-12% per layer).
+
+seed: 42
+device: auto
+output_root: results
+experiment:
+  name: dvsgesture_matched_lif_nobn
+dataset:
+  name: dvs_gesture
+  root: data/DVSGesture/spikingjelly_cache
+  frames_number: 16
+  timesteps: 16
+  split_by: time
+  img_size: 48
+  binary_frames: true
+  validation_split: 0.1
+  loader:
+    batch_size: 64
+    eval_batch_size: 64
+    num_workers: 12
+    pin_memory: true
+model:
+  architecture: vgg
+  use_batchnorm: false
+  weight_init: xavier_uniform
+  weight_init_gain: 2.0
+  conv_weight_init_gain: 3.0
+  bias: false
+  timesteps: 16
+  encoder: constant
+  channels: [32, 64, 128, 128]
+  pool_after: [0, 1, 3]
+  hidden: 256
+  output:
+    type: linear
+  neuron:
+    type: lif
+    threshold: 1.0
+    reset: hard
+    surrogate_alpha: 2.0
+    leak: 0.9
+train:
+  enabled: true
+  method: bptt
+  epochs: 80
+  optimizer: adamw
+  lr: 0.001
+  weight_decay: 0.0001
+  scheduler: cosine
+  temporal_loss: mean
+  monitor: validation_loss
+eval:
+  shuffle_repeats: 10
+  shuffle_examples: 6
+  voltage_activity:
+    enabled: true
+    samples: 4
+    neurons: 6
+    layers: all

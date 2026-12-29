@@ -1,0 +1,59 @@
+seed: 42
+device: auto
+output_root: results
+
+experiment:
+  name: shd_matched_rf_mlp
+
+dataset:
+  name: shd
+  root: data/SHD
+  train_file: shd_train.h5
+  test_file: shd_test.h5
+  input_features: 700
+  timesteps: 100
+  duration_s: 1.4
+  binary: true
+  validation_split: 0.1
+  loader:
+    batch_size: 128
+    eval_batch_size: 256
+    num_workers: 12
+    pin_memory: true
+
+model:
+  architecture: mlp
+  use_batchnorm: false
+  bias: false
+  input_features: 700
+  timesteps: 100
+  hidden_layers: [512, 512]
+  neuron:
+    type: rf
+    threshold: 1.0
+    reset: hard
+    surrogate_alpha: 2.0
+    rf_decay: 0.92
+    rf_frequency: 0.25
+    rf_reset_imag: 0.0
+
+train:
+  enabled: true
+  method: bptt
+  epochs: 50
+  optimizer: adamw
+  lr: 0.001
+  weight_decay: 0.0001
+  scheduler: cosine
+  temporal_loss: mean
+  monitor: validation_loss
+
+eval:
+  shuffle_repeats: 10
+  shuffle_examples: 6
+  shuffle_example_layers: 2
+  voltage_activity:
+    enabled: true
+    samples: 4
+    neurons: 6
+    layers: all

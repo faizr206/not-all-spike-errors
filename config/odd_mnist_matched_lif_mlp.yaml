@@ -1,0 +1,62 @@
+seed: 42
+device: auto
+output_root: results
+
+experiment:
+  name: odd_mnist_matched_lif_mlp
+
+# snn-temporal "oddcount" benchmark on binarized MNIST (digit 0 excluded).
+# Label = number of frames k in {0..3} rotated +45deg from a static base angle;
+# T=16 frames of 32x32 flattened to 1024 features. Training sequences are
+# rendered fresh on the GPU for every batch (original benchmark protocol -
+# sequences never repeat); the test split is the fixed npz rendered by
+# scripts/generate_rot_task_data.py.
+dataset:
+  name: rot_task
+  task: oddcount
+  source: mnist
+  source_root: data/rot_tasks_source
+  root: data/rot_tasks
+  test_file: odd_mnist_test.npz
+  input_features: 1024
+  loader:
+    batch_size: 128
+    eval_batch_size: 256
+    num_workers: 0
+    eval_num_workers: 8
+    pin_memory: true
+
+model:
+  architecture: mlp
+  use_batchnorm: false
+  bias: false
+  input_features: 1024
+  timesteps: 16
+  hidden_layers: [512, 512]
+  neuron:
+    type: lif
+    threshold: 1.0
+    reset: hard
+    surrogate_alpha: 2.0
+    leak: 0.9
+
+train:
+  enabled: true
+  method: bptt
+  epochs: 50
+  optimizer: adamw
+  lr: 0.001
+  weight_decay: 0.0001
+  scheduler: cosine
+  temporal_loss: mean
+  monitor: validation_loss
+
+eval:
+  shuffle_repeats: 10
+  shuffle_examples: 6
+  shuffle_example_layers: 2
+  voltage_activity:
+    enabled: true
+    samples: 4
+    neurons: 6
+    layers: all

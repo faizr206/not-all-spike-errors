@@ -1,0 +1,61 @@
+seed: 42
+device: auto
+output_root: results
+
+experiment:
+  name: odd_mnist_matched_lif_mlp_w512_d4
+
+# Depth-4 oddcount variant. Mirrors config/shd_matched_lif_mlp_w512_d4.yaml:
+# xavier init with gain 2.0 keeps every LIF layer above threshold at depth 4.
+# Dataset: on-the-fly rendered oddcount benchmark (see odd_mnist_matched_lif_mlp.yaml).
+dataset:
+  name: rot_task
+  task: oddcount
+  source: mnist
+  source_root: data/rot_tasks_source
+  root: data/rot_tasks
+  test_file: odd_mnist_test.npz
+  input_features: 1024
+  loader:
+    batch_size: 128
+    eval_batch_size: 256
+    num_workers: 0
+    eval_num_workers: 8
+    pin_memory: true
+
+model:
+  architecture: mlp
+  use_batchnorm: false
+  bias: false
+  input_features: 1024
+  timesteps: 16
+  hidden_layers: [512, 512, 512, 512]
+  weight_init: xavier_uniform
+  weight_init_gain: 2.0
+  neuron:
+    type: lif
+    threshold: 1.0
+    reset: hard
+    surrogate_alpha: 2.0
+    leak: 0.9
+
+train:
+  enabled: true
+  method: bptt
+  epochs: 50
+  optimizer: adamw
+  lr: 0.001
+  weight_decay: 0.0001
+  scheduler: cosine
+  temporal_loss: mean
+  monitor: validation_loss
+
+eval:
+  shuffle_repeats: 10
+  shuffle_examples: 6
+  shuffle_example_layers: 2
+  voltage_activity:
+    enabled: true
+    samples: 4
+    neurons: 6
+    layers: all

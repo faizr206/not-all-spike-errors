@@ -1,0 +1,67 @@
+seed: 42
+device: auto
+output_root: results
+
+experiment:
+  name: shd_brf_original_style_mlp_2layer
+
+dataset:
+  name: shd
+  root: data/SHD
+  train_file: shd_train.h5
+  test_file: shd_test.h5
+  input_features: 700
+  timesteps: 250
+  duration_s: 1.0
+  binary: true
+  validation_split: 0.1
+  loader:
+    batch_size: 32
+    eval_batch_size: 256
+    num_workers: 1
+    pin_memory: true
+
+model:
+  architecture: mlp
+  use_batchnorm: false
+  bias: false
+  input_features: 700
+  timesteps: 250
+  hidden_layers: [128, 128]
+  neuron:
+    type: brf
+    threshold: 1.0
+    brf_dt: 0.01
+    brf_ref_decay: 0.9
+    brf_input_scale: 1.0
+    brf_train_omega: true
+    brf_train_b_offset: true
+    brf_omega_min: 5.0
+    brf_omega_max: 10.0
+    brf_b_offset_min: 2.0
+    brf_b_offset_max: 3.0
+  output:
+    type: leaky_integrator
+    bias: false
+    train_tau_mem: true
+    tau_mem_mean: 20.0
+    tau_mem_std: 5.0
+
+train:
+  enabled: true
+  epochs: 20
+  optimizer: adam
+  lr: 0.075
+  weight_decay: 0.0
+  scheduler: linear
+  temporal_loss: all
+
+eval:
+  shuffle_repeats: 10
+  shuffle_examples: 6
+  shuffle_example_layers: 2
+  voltage_activity:
+    enabled: true
+    samples: 4
+    neurons: 6
+    layers: all

@@ -1,0 +1,25 @@
+[project]
+name = "snn-spike-edit"
+version = "1.0.0"
+description = "Matched-budget spike edits (deletion, insertion, moves) in trained spiking neural networks."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = [
+  "torch",
+  "torchvision",
+  "spikingjelly",
+  "numpy",
+  "scipy",
+  "pandas",
+  "h5py",
+  "matplotlib",
+  "pyyaml",
+  "tqdm",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.setuptools]
+packages = ["src"]

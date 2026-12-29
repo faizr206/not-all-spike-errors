@@ -1,0 +1,56 @@
+seed: 42
+device: auto
+output_root: results
+
+experiment:
+  name: shd_brf_no_batchnorm
+
+dataset:
+  name: shd
+  root: data/SHD
+  train_file: shd_train.h5
+  test_file: shd_test.h5
+  input_features: 700
+  timesteps: 100
+  duration_s: 1.4
+  binary: true
+  loader:
+    batch_size: 4096
+    eval_batch_size: 256
+    num_workers: 12
+    pin_memory: true
+
+model:
+  architecture: mlp
+  use_batchnorm: false
+  bias: false
+  input_features: 700
+  timesteps: 100
+  hidden_layers: [512, 512]
+  neuron:
+    type: brf
+    threshold: 1.0
+    brf_omega: 7.5
+    brf_b_offset: 2.5
+    brf_dt: 0.01
+    brf_ref_decay: 0.9
+    brf_input_scale: 50.0
+    brf_train_omega: true
+    brf_train_b_offset: true
+
+train:
+  enabled: true
+  epochs: 50
+  optimizer: adamw
+  lr: 0.001
+  weight_decay: 0.0001
+
+eval:
+  shuffle_repeats: 10
+  shuffle_examples: 6
+  shuffle_example_layers: 2
+  voltage_activity:
+    enabled: true
+    samples: 4
+    neurons: 6
+    layers: all

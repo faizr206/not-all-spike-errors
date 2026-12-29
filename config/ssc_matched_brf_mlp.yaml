@@ -1,0 +1,56 @@
+seed: 42
+device: auto
+output_root: results
+experiment:
+  name: ssc_matched_brf_mlp
+dataset:
+  name: ssc
+  root: data/SSC
+  train_file: ssc_train.h5
+  validation_file: ssc_valid.h5
+  test_file: ssc_test.h5
+  input_features: 700
+  timesteps: 100
+  duration_s: 1.0
+  binary: true
+  loader:
+    batch_size: 128
+    eval_batch_size: 256
+    num_workers: 12
+    pin_memory: true
+model:
+  architecture: mlp
+  use_batchnorm: false
+  bias: false
+  input_features: 700
+  timesteps: 100
+  hidden_layers: [512, 512]
+  neuron:
+    type: brf
+    threshold: 1.0
+    surrogate_alpha: 2.0
+    brf_dt: 0.01
+    brf_ref_decay: 0.9
+    brf_input_scale: 50.0
+    brf_train_omega: true
+    brf_train_b_offset: true
+    brf_omega: 7.5
+    brf_b_offset: 2.5
+train:
+  enabled: true
+  method: bptt
+  epochs: 50
+  optimizer: adamw
+  lr: 0.001
+  weight_decay: 0.0001
+  scheduler: cosine
+  temporal_loss: mean
+  monitor: validation_loss
+eval:
+  shuffle_repeats: 10
+  shuffle_examples: 6
+  voltage_activity:
+    enabled: true
+    samples: 4
+    neurons: 6
+    layers: all

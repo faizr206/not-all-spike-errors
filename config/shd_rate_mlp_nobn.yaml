@@ -1,0 +1,65 @@
+# Batch-norm ablation of the non-spiking ReLU control (config/shd_rate_mlp.yaml).
+# Identical except use_batchnorm: false. With no hidden bias and no BN, a ReLU MLP
+# is positively homogeneous, so scaling the input rates scales the hidden code
+# exactly; if fixed BN statistics are why the control breaks under deletion, this
+# model should tolerate deletion.
+#
+# Rate-only control: a non-spiking ANN MLP trained on the per-channel firing
+# rates of SHD (time collapsed, single timestep, 700 inputs).
+#
+# Purpose: the spiking MLPs keep high accuracy under temporal shuffling,
+# suggesting they read a rate code. This config trains a plain MLP directly on
+# the 700-channel rate vector; if it matches the shuffled LIF MLP's accuracy,
+# class information is carried by rate alone. Hyperparameters mirror
+# config/shd_lif_mlp.yaml so the comparison stays apples-to-apples.
+#
+# Run: python scripts/train_shd_rate_mlp.py --config config/shd_rate_mlp.yaml
+
+seed: 42
+device: auto
+output_root: results
+
+experiment:
+  name: shd_rate_mlp_nobn
+
+dataset:
+  name: shd
+  root: data/SHD
+  train_file: shd_train.h5
+  test_file: shd_test.h5
+  input_features: 700
+  timesteps: 100
+  duration_s: 1.4
+  binary: true
+  # num_classes: 20   # SHD default; override for other h5 files
+  loader:
+    batch_size: 4096
+    eval_batch_size: 256
+    num_workers: 12
+    pin_memory: true
+
+model:
+  # Non-spiking MLP over rate vectors (handled by scripts/train_shd_rate_mlp.py).
+  architecture: rate_mlp
+  input_features: 700
+  timesteps: 100
+  hidden_layers: [512, 512]
+  use_batchnorm: false
+  bias: false
+  activation: relu
+  # Collapse [T, 700] -> [700]: mean = per-channel rate in [0, 1].
+  rate_reduction: mean
+
+train:
+  enabled: true
+  epochs: 50
+  optimizer: adamw
+  lr: 0.001
+  weight_decay: 0.0001
+  scheduler: cosine
+  monitor: test_accuracy
+
+eval:
+  # Shuffled repeats permute the time axis before the rate collapse; the rate
+  # vector is invariant, so accuracy should equal the clean run exactly.
+  shuffle_repeats: 10

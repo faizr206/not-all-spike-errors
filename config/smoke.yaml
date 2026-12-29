@@ -1,0 +1,50 @@
+seed: 7
+device: auto
+output_root: results
+
+experiment:
+  name: smoke_cifar10_lif
+
+dataset:
+  name: cifar10
+  root: data/CIFAR10
+  download: true
+  img_size: 32
+  augment: false
+  train_subset: 128
+  test_subset: 64
+  loader:
+    batch_size: 16
+    eval_batch_size: 16
+    num_workers: 0
+    pin_memory: false
+
+model:
+  use_batchnorm: true
+  bias: false
+  timesteps: 4
+  encoder: constant
+  channels: [16, 32]
+  pool_after: [0, 1]
+  hidden: 64
+  neuron:
+    type: lif
+    leak: 1.0
+    threshold: 1.0
+    reset: hard
+    surrogate_alpha: 2.0
+
+train:
+  enabled: true
+  epochs: 1
+  optimizer: adamw
+  lr: 0.001
+  weight_decay: 0.0001
+
+eval:
+  shuffle_repeats: 1
+  voltage_activity:
+    enabled: true
+    samples: 2
+    neurons: 4
+    layers: all

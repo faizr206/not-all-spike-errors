@@ -1,0 +1,55 @@
+seed: 42
+device: auto
+output_root: results
+
+experiment:
+  name: cifar10_qif
+
+dataset:
+  name: cifar10
+  root: data/CIFAR10
+  download: true
+  img_size: 32
+  augment: true
+  loader:
+    batch_size: 256
+    eval_batch_size: 128
+    num_workers: 4
+    pin_memory: true
+
+model:
+  use_batchnorm: true
+  bias: false
+  timesteps: 16
+  encoder: constant
+  channels: [64, 128, 256, 256]
+  pool_after: [0, 1, 3]
+  hidden: 512
+  neuron:
+    type: qif
+    threshold: 1.0
+    reset: hard
+    surrogate_alpha: 2.0
+    qif_rest: 0.0
+    qif_critical: 1.0
+    qif_tau: 1.0
+    qif_dt: 1.0
+    qif_input_scale: 1.0
+    qif_reset_voltage: 0.0
+
+train:
+  enabled: true
+  epochs: 100
+  optimizer: sgd
+  lr: 0.1
+  momentum: 0.9
+  weight_decay: 0.0005
+  nesterov: true
+
+eval:
+  shuffle_repeats: 10
+  voltage_activity:
+    enabled: true
+    samples: 4
+    neurons: 6
+    layers: all

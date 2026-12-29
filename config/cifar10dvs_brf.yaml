@@ -1,0 +1,57 @@
+seed: 42
+device: auto
+output_root: results
+
+experiment:
+  name: cifar10dvs_brf
+
+dataset:
+  name: cifar10_dvs
+  root: data/CIFAR10DVS
+  frames_number: 10
+  timesteps: 10
+  split_by: time
+  train_ratio: 0.9
+  random_split: true
+  img_size: 48
+  binary_frames: true
+  loader:
+    batch_size: 32
+    eval_batch_size: 64
+    num_workers: 4
+    pin_memory: true
+
+model:
+  use_batchnorm: true
+  bias: false
+  timesteps: 10
+  encoder: constant
+  channels: [32, 64, 128, 128]
+  pool_after: [0, 1, 3]
+  hidden: 256
+  neuron:
+    type: brf
+    threshold: 1.0
+    surrogate_alpha: 2.0
+    brf_omega: 10.0
+    brf_b_offset: 1.0
+    brf_dt: 0.01
+    brf_ref_decay: 0.9
+    brf_input_scale: 50.0
+    brf_train_omega: true
+    brf_train_b_offset: true
+
+train:
+  enabled: true
+  epochs: 80
+  optimizer: adamw
+  lr: 0.001
+  weight_decay: 0.0001
+
+eval:
+  shuffle_repeats: 10
+  voltage_activity:
+    enabled: true
+    samples: 4
+    neurons: 6
+    layers: all

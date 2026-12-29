@@ -1,0 +1,54 @@
+seed: 7
+device: auto
+output_root: results
+
+experiment:
+  name: shd_smoke_lif
+
+dataset:
+  name: shd
+  root: data/SHD
+  train_file: shd_train.h5
+  test_file: shd_test.h5
+  input_features: 700
+  timesteps: 20
+  duration_s: 1.4
+  binary: true
+  train_subset: 128
+  test_subset: 64
+  loader:
+    batch_size: 16
+    eval_batch_size: 16
+    num_workers: 0
+    pin_memory: false
+
+model:
+  architecture: mlp
+  use_batchnorm: true
+  bias: false
+  input_features: 700
+  timesteps: 20
+  hidden_layers: [64, 64]
+  neuron:
+    type: lif
+    leak: 0.9
+    threshold: 1.0
+    reset: hard
+    surrogate_alpha: 2.0
+
+train:
+  enabled: true
+  epochs: 1
+  optimizer: adamw
+  lr: 0.001
+  weight_decay: 0.0001
+
+eval:
+  shuffle_repeats: 1
+  shuffle_examples: 4
+  shuffle_example_layers: 2
+  voltage_activity:
+    enabled: true
+    samples: 2
+    neurons: 4
+    layers: all

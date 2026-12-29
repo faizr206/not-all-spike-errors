@@ -1,0 +1,56 @@
+seed: 42
+device: auto
+output_root: results
+experiment:
+  name: dvslip_matched_lif_mlp
+dataset:
+  name: dvs_lip
+  root: data/DVS-Lip_frames
+  timesteps: 30
+  img_size: 48
+  binary_frames: true
+  flatten: true
+  # train-only shift/flip; without it the matched recipe overfits (10.1% test)
+  augment:
+    shift: 4
+    hflip: true
+  validation_split: 0.1
+  loader:
+    batch_size: 128
+    eval_batch_size: 128
+    num_workers: 6
+    pin_memory: true
+model:
+  architecture: mlp
+  use_batchnorm: false
+  bias: false
+  input_features: 4608
+  timesteps: 30
+  hidden_layers: [512, 512]
+  output:
+    type: linear
+  neuron:
+    type: lif
+    threshold: 1.0
+    reset: hard
+    surrogate_alpha: 2.0
+    leak: 0.9
+train:
+  enabled: true
+  method: bptt
+  epochs: 150  # augmented clips still improve at 50 (19.4% test vs 24.4% at 150)
+  optimizer: adamw
+  lr: 0.001
+  weight_decay: 0.0001
+  scheduler: cosine
+  temporal_loss: mean
+  monitor: validation_loss
+eval:
+  shuffle_repeats: 10
+  shuffle_examples: 6
+  shuffle_example_layers: 2
+  voltage_activity:
+    enabled: true
+    samples: 4
+    neurons: 6
+    layers: all
